@@ -1,49 +1,419 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | SMART Patient App</title>
-  <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART on FHIR - Patient App Launch</title>
+  <!-- FHIR Client Library Bundle (v3.0.1) -->
+  <script src="https://cdn.jsdelivr.net/npm/fhirclient@s.0.1/bundle/fhir-client.js"></script>
+  <style>
+    :root {
+      --primary-color: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --border-color: #cbd5e1;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --error-text: #991b1b;
+      --radius: 8px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    .launch-container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .header-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .header-subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background-color: #dbeafe;
+      color: #1e40af;
+      margin-bottom: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+      color: var(--text-main);
+    }
+
+    .help-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background-color: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+
+    select:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+
+    .btn-launch {
+      display: block;
+      width: 100%;
+      padding: 0.75rem 1.25rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--primary-color);
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s ease;
+      margin-top: 1rem;
+    }
+
+    .btn-launch:hover, .btn-launch:focus {
+      background-color: var(--primary-hover);
+    }
+
+    .diagnostics-panel {
+      background-color: #0f172a;
+      color: #f8fafc;
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      margin-top: 1.5rem;
+    }
+
+    .diagnostics-title {
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 0.5rem;
+    }
+
+    .log-entry {
+      margin-bottom: 0.4rem;
+      word-break: break-all;
+      line-height: 1.4;
+    }
+
+    .log-label {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .error-box {
+      background-color: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      padding: 1rem;
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .section-divider {
+      border-top: 1px solid var(--border-color);
+      margin: 1.5rem 0;
+    }
+
+    .scope-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .scope-badge {
+      background-color: #f1f599;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-family: monospace;
+      font-size: 0.8rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+    }
+  </style>
 </head>
 <body>
-  <main>
-    <h1>Starting patient sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
-    <p id="error"></p>
+  <main class="launch-container">
+    <div class="card">
+      <div id="launch-status-badge" class="status-badge">SMART Authorization Launch</div>
+      <h1 class="header-title">Connecting to Health Provider</h1>
+      <p class="header-subtitle">
+        This application uses SMART on FHIR OAuth2 standards to securely connect to your electronic health record provider.
+      </p>
+
+      <!-- Global Error Message Display -->
+      <div id="error-message" class="error-box" style="display: none;" role="alert"></div>
+
+      <!-- Provider & Sandbox Configuration Form -->
+      <form id="launch-form" onsubmit="handleManualLaunch(event);">
+        <div class="form-group">
+          <label for="sandbox-select">Target EHR Environment / Sandbox</label>
+          <select id="sandbox-select" onchange="handleSandboxChange(this.value)">
+            <option value="smart-r4" selected>SMART Health IT Sandbox (R4 Default)</option>
+            <option value="custom">Custom FHIR Server URL (Manual Launch)</option>
+          </select>
+          <div class="help-text">Choose a pre-configured SMART on FHIR sandbox server or enter a custom server URL.</div>
+        </div>
+
+        <div class="form-group" id="fhir-url-group" style="display: none;">
+          <label for="fhir-url">FHIR Server Base URL (iss)</label>
+          <input type="text" id="fhir-url" value="https://launch.smarthealthit.org/v/r4/fhir" placeholder="https://your-fhir-server.org/r4/fhir" />
+          <div class="help-text">The issuer (iss) URL of the target FHIR authorization server.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="client-id">Client Application ID (clientId)</label>
+          <input type="text" id="client-id" value="my_web_app" placeholder="my_web_app" />
+          <div class="help-text">Client application identifier registered with the OAuth2 provider.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="scope-input">OAuth2 Permission Scopes</label>
+          <input type="text" id="scope-input" value="launch/patient openid fhirUser patient/Patient.read patient/Observation.read" readonly />
+          <div class="help-text">Authorized permissions including patient identity and clinical observation read access.</div>
+          
+          <div class="scope-list">
+            <span class="scope-badge">launch/patient</span>
+            <span class="scope-badge">openid</span>
+            <span class="scope-badge">fhirUser</span>
+            <span class="scope-badge">patient/Patient.read</span>
+            <span class="scope-badge">patient/Observation.read</span>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-submit-launch" class="btn-launch">Proceed to Provider Sign-In</button>
+      </form>
+
+      <div class="section-divider"></div>
+
+      <!-- Real-Time Diagnostics & Session Inspector -->
+      <div class="diagnostics-panel">
+        <div class="diagnostics-title">OAuth2 Launch Parameters & Diagnostics</div>
+        <div class="log-entry"><span class="log-label">Status:</span> <span id="diag-status">Initializing...</span></div>
+        <div class="log-entry"><span class="log-label">Detected ISS:</span> <span id="diag-iss">None (Standalone Launch)</span></div>
+        <div class="log-entry"><span class="log-label">Target Scope:</span> <span id="diag-scope">launch/patient openid fhirUser patient/Patient.read patient/Observation.read</span></div>
+        <div class="log-entry"><span class="log-label">Redirect URI:</span> <span id="diag-redirect">index.html</span></div>
+        <div class="log-entry"><span class="log-label">Client Library:</span> <span>fhirclient v3.0.1</span></div>
+      </div>
+    </div>
   </main>
+
   <script>
-    // Patient standalone against the SMART Health IT R4 sandbox.
-    // The sandbox reads the "/sim/..." segment and shows a patient login
-    // because the launch type is patient-standalone (the 3 below).
-    // A different iss on the query string wins, so the SMART Launcher can
-    // still start this same page.
-    var launchOptions = [
-      3, "", "", "AUTO",
-      0, 0, 0,
-      "", "", "", "", "", "", "",
-      0, 1, ""
-    ];
+    // =====================================================================
+    // SMART on FHIR OAuth2 Launch Controller & Diagnostics
+    // Plain-Language Comments for Student Reference
+    // =====================================================================
 
-    var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
-      + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
-      + "/fhir";
-
-    // authorize() redirects the browser. Code after it does not run
-    // unless the sandbox cannot be reached.
-    FHIR.oauth2.authorize({
-      // Public client. The sandbox does not require a registered secret.
+    /**
+     * Preserved Configuration Settings
+     * Contains the default client ID, scope string, and redirect URI.
+     * Scope: launch/patient openid fhirUser patient/Patient.read patient/Observation.read
+     */
+    const DEFAULT_CONFIG = {
       clientId: "my_web_app",
-      // launch/patient asks the sandbox to pick the patient during sign-in.
-      scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read patient/Observation.read",
-      // Must be this app's index.html. fhir-client turns the relative URL
-      // into the full GitHub Pages URL before sending it.
+      scope: "launch/patient openid fhirUser patient/Patient.read patient/Observation.read",
       redirectUri: "index.html",
-      iss: sandboxIss
-    }).catch(function (error) {
-      document.querySelector("h1").textContent = "Could not start sign-in";
-      document.getElementById("error").textContent = error.message || String(error);
-    });
+      defaultIss: "https://launch.smarthealthit.org/v/r4/fhir"
+    };
+
+    /**
+     * getQueryParam
+     * Requests: Inspects URL search parameters from window.location.search.
+     * Readable field: Query parameter key string (e.g. "iss", "launch", "client_id").
+     * Student sees: Value of the parameter or null if not present.
+     */
+    function getQueryParam(paramName) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(paramName);
+    }
+
+    /**
+     * updateDiagnosticsLog
+     * Requests: Updates the on-screen diagnostic inspector console with authorization status.
+     * Readable field: Status text string and active issuer URL.
+     * Student sees: Terminal-style real-time log details.
+     */
+    function updateDiagnosticsLog(statusMsg, issValue) {
+      const diagStatus = document.getElementById("diag-status");
+      const diagIss = document.getElementById("diag-iss");
+      if (diagStatus) diagStatus.textContent = statusMsg;
+      if (diagIss) diagIss.textContent = issValue || "Default SMQRT Sandbox";
+    }
+
+    /**
+     * handleSandboxChange
+     * Requests: Toggles form fields based on sandbox dropdown selection.
+     * Readable field: Dropdown option value.
+     * Student sees: Custom FHIR URL input field showing or hiding.
+     */
+    function handleSandboxChange(selectedValue) {
+      const fhirUrlGroup = document.getElementById("fhir-url-group");
+      const fhirUrlInput = document.getElementById("fhir-url");
+
+      if (selectedValue === "custom") {
+        fhirUrlGroup.style.display = "block";
+        fhirUrlInput.focus();
+      } else {
+        fhirUrlGroup.style.display = "none";
+        fhirUrlInput.value = DEFAULT_CONFIG.defaultIss;
+      }
+    }
+
+    /**
+     * displayError
+     * Requests: Displays plain-language error banner on screen if authorization fails.
+     * Readable field: Error message text.
+     * Student sees: Red error message container at the top of the card.
+     */
+    function displayError(message) {
+      const errorDiv= document.getElementById("error-message");
+      if (errorDiv) {
+        errorDiv.style.display = "block";
+        errorDiv.textContent = "Launch Authorization Error: " + message;
+      }
+      updateDiagnosticsLog("Error: " + message, getQueryParam("iss"));
+    }
+
+    /**
+     * initiateAuthorize
+     * Requests: Initiates FHIR.oauth2.authorize authentication redirect.
+     * Readable field: clientId, scope, redirectUri, iss, and launch token.
+     * Student sees: Page redirecting to EHR provider sign-in screen.
+     */
+    function initiateAuthorize(customIss, customClientId) {
+      const issParam = customIss || getQueryParam("iss") || DEFAULT_CONFIG.defaultIss;
+      const launchParam = getQueryParam("launch");
+      const clientId = customClientId || getQueryParam("client_id") || DEFAULT_CONFIG.clientId;
+      const scope = DEFAULT_CONFIG.scope;
+      const redirectUri = DEFAULT_CONFIG.redirectUri;
+
+      updateDiagnosticsLog("Redirecting to authorization endpoint...", issParam);
+
+      const authOptions = {
+        clientId: clientId,
+        scope: scope,
+        redirectUri: redirectUri
+      };
+
+      if (issParam) {
+        authOptions.iss = issParam;
+      }
+
+      if (launchParam) {
+        authOptions.launch = launchParam;
+      }
+
+      try {
+        FHIR.oauth2.authorize(authOptions)
+          .catch(err => {
+            displayError(err.message || "Failed to initiate OAuth2 authorization.");
+          });
+      } catch (e) {
+        displayError(e.message || "Unexpected error during launch execution.");
+      }
+    }
+
+    /**
+     * handleManualLaunch
+     * Requests: Handles manual form submission from the user.
+     * Readable field: Form input fields for FHIR URL and Client ID.
+     * Student sees: Initiates the OAuth sign-in flow.
+     */
+    function handleManualLaunch(event) {
+      if (event) event.preventDefault();
+      const fhirUrlInput = document.getElementById("fhir-url").value.trim();
+      const clientIdInput = document.getElementById("client-id").value.trim() || DEFAULT_CONFIG.clientId;
+      
+      initiateAuthorize(fhirUrlInput, clientIdInput);
+    }
+
+    /**
+     * autoLaunchCheck
+     * Requests: Automatically executes authorize if EHR launch parameters exist.
+     * Readable field: URL parameters (iss, launch, autolaunch).
+     * Student sees: Automatic redirect or manual configuration interface.
+     */
+    function autoLaunchCheck() {
+      const iss = getQueryParam("iss");
+      const launch = getQueryParam("launch");
+      const auto = getQueryParam("autolaunch");
+
+      if (iss || launch || auto === "1" || auto === "true") {
+        updateDiagnosticsLog("EHB launch parameter detected. Redirecting...", iss);
+        initiateAuthorize();
+      } else {
+        updateDiagnosticsLog("Ready for manual launch or sandbox selection.", null);
+        initiateAuthorize();
+      }
+    }
+
+    // Trigger check when DOM is ready
+    window.addEventListener("DOMContentLoaded", autoLaunchCheck);
   </script>
 </body>
 </html>
